@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mt-4">
+  <h2>Gestión de Productos</h2>
+  <form method="get" class="row g-3 mb-3">
+    <div class="col-md-4">
+      <input type="text" name="buscar" class="form-control" placeholder="Buscar producto..." value="{{ search_query }}">
+    </div>
+    <div class="col-md-4">
+      <select name="categoria" class="form-select">
+        <option value="">Todas las categorías</option>
+        {% for cat in categorias %}
+        <option value="{{ cat.id }}" {% if category_filter|add:""|stringformat:"s" == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <button type="submit" class="btn btn-primary">Filtrar</button>
+      <a href="{% url 'product_create' %}" class="btn btn-success">+ Nuevo Producto</a>
+      <a href="{% url 'product_report' %}" class="btn btn-outline-info">📊 Exportar CSV</a>
+    </div>
+  </form>
+
+  <table class="table table-bordered table-hover">
+    <thead class="table-light">
+      <tr>
+        <th>SKU</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Cantidad</th><th>Activo</th><th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in productos %}
+      <tr>
+        <td>{{ p.sku }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.category }}</td>
+        <td>${{ p.price }}</td>
+        <td>{{ p.quantity }}</td>
+        <td>{% if p.active %}✅{% else %}❌{% endif %}</td>
+        <td>
+          <a href="{% url 'product_update' p.id %}" class="btn btn-warning btn-sm">Editar</a>
+          <a href="{% url 'product_delete' p.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center">No hay productos</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mt-5">
+  <h1>Bienvenido, {{ request.user.username }}</h1>
+  <p>Esta es la página principal protegida.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4">Dashboard - Stock por Categoría</h2>
+
+  <div class="row">
+    <div class="col-md-8">
+      <!-- Aquí se dibuja el gráfico -->
+      <canvas id="stockChart" width="400" height="200"></canvas>
+    </div>
+    <div class="col-md-4">
+      <h5 class="mt-2">Leyenda</h5>
+      <ul id="legendList" class="list-unstyled"></ul>
+      <a href="{% url 'product_list' %}" class="btn btn-secondary mt-3">Volver a Productos</a>
+      <a href="{% url 'product_report' %}" class="btn btn-outline-info mt-3">Exportar CSV</a>
+    </div>
+  </div>
+</div>
+
+<!-- Importamos Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // Recuperamos los datos del contexto (ya serializados)
+  const labels = JSON.parse('{{ labels|escapejs }}');
+  const dataValues = JSON.parse('{{ data|escapejs }}');
+
+  console.log("Labels:", labels);
+  console.log("Data:", dataValues);
+
+  if (labels.length === 0) {
+    console.error("No hay datos para mostrar el gráfico.");
+  } else {
+    const ctx = document.getElementById('stockChart').getContext('2d');
+
+    const chart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Stock total',
+          data: dataValues,
+          backgroundColor: [
+            'rgba(54, 162, 235, 0.6)',
+            'rgba(255, 99, 132, 0.6)',
+            'rgba(255, 206, 86, 0.6)',
+            'rgba(75, 192, 192, 0.6)',
+            'rgba(153, 102, 255, 0.6)'
+          ],
+          borderColor: 'rgba(0,0,0,0.1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          title: { display: true, text: 'Stock total por categoría' }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+
+    // Agregar leyenda manual
+    const legend = document.getElementById('legendList');
+    labels.forEach((lab, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span style="display:inline-block;width:15px;height:15px;background:${chart.data.datasets[0].backgroundColor[i]};margin-right:8px;"></span> ${lab}: <strong>${dataValues[i]}</strong>`;
+      legend.appendChild(li);
+    });
+  }
+</script>
+{% endblock %}
